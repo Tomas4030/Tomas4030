@@ -6,7 +6,7 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./assets/hero-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="./assets/hero-light.svg">
-  <img alt="Miguell — Full Stack Developer. I build products end to end, from the interface down to the database." src="./assets/hero-light.svg" width="100%">
+  <img alt="Miguell — Full Stack Developer. I build products end to end, from the interface down to the database. Exploded view of the stack: client, server and data." src="./assets/hero-light.svg" width="100%">
 </picture>
 
 <p>
@@ -14,12 +14,18 @@
   <a href="https://github.com/tomas4030?tab=repositories"><picture><source media="(prefers-color-scheme: dark)" srcset="./assets/link-repositories-dark.svg"><source media="(prefers-color-scheme: light)" srcset="./assets/link-repositories-light.svg"><img alt="Repositories" src="./assets/link-repositories-light.svg" height="40"></picture></a>
 </p>
 
-<br>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/marquee-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="./assets/marquee-light.svg">
+  <img alt="Principles: simple, robust, secure, tested, performant, maintainable, production-ready" src="./assets/marquee-light.svg" width="100%">
+</picture>
+
+<br><br>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./assets/terminal-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="./assets/terminal-light.svg">
-  <img alt="$ neofetch — role: Full Stack Developer · focus: Web, Mobile, APIs, Data · stack: TypeScript, React, NestJS, PostgreSQL · mobile: React Native, Expo · infra: Docker, Git · values: simple, robust, production-ready" src="./assets/terminal-light.svg" width="100%">
+  <img alt="$ neofetch, with a spinning ASCII torus — role: Full Stack Developer · focus: Web, Mobile, APIs, Data · stack: TypeScript, React, NestJS, PostgreSQL · mobile: React Native, Expo · infra: Docker, Git · values: simple, robust, production-ready" src="./assets/terminal-light.svg" width="100%">
 </picture>
 
 <br><br>
@@ -35,7 +41,7 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./assets/activity-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="./assets/activity-light.svg">
-  <img alt="GitHub activity over the last 12 months" src="./assets/activity-light.svg" width="100%">
+  <img alt="GitHub activity over the last 12 months, drawn as a skyline with one tower per day" src="./assets/activity-light.svg" width="100%">
 </picture>
 
 <br><br>
@@ -43,5 +49,5 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./assets/footer-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="./assets/footer-light.svg">
-  <img alt="Thanks for stopping by" src="./assets/footer-light.svg" width="100%">
+  <img alt="Thanks for stopping by — Miguell" src="./assets/footer-light.svg" width="100%">
 </picture>

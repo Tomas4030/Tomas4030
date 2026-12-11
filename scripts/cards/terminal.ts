@@ -1,5 +1,6 @@
 import { profile } from '../config.ts';
-import { num, svgDocument, Timeline, type Theme } from '../lib/svg.ts';
+import { donutFrames } from '../lib/donut.ts';
+import { escapeXml, num, svgDocument, Timeline, type Theme } from '../lib/svg.ts';
 import { Glyphs, type Run } from '../lib/type.ts';
 
 const W = 900;
@@ -10,35 +11,50 @@ const CW = 14.5 * 0.6; // Geist Mono advance is 600/1000 em
 const LINE = 24;
 
 // Timeline (seconds). The session replays every PERIOD seconds.
-const PERIOD = 13.6;
+const PERIOD = 15.6;
 const PROMPT_AT = 0.3;
 const TYPE_AT = 0.7;
 const KEY_DELAY = 0.07;
 const OUTPUT_AT = 1.5;
-const FADE_AT = 12.4;
+const FADE_AT = 14.4;
 
-// 9x9 dot-matrix monogram.
-const MONOGRAM = [
-  'XX.....XX',
-  'XXX...XXX',
-  'XXXX.XXXX',
-  'XX.XXX.XX',
-  'XX..X..XX',
-  'XX.....XX',
-  'XX.....XX',
-  'XX.....XX',
-  'XX.....XX',
-];
+// The neofetch logo: a torus spinning in ASCII, 60 frames per turn.
+// Whole-pixel cells keep every coordinate an integer, which keeps the 60 frames light.
+const DONUT = { cols: 40, rows: 20, cellW: 7, lineH: 12, fontSize: 11.6, frames: 60, period: 6 } as const;
+// The ASCII art is set in the reader's own monospace font; textLength pins every line to the grid.
+const MONO_STACK = `ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono','DejaVu Sans Mono',monospace`;
+
+function donut(x: number, top: number, fill: string): { svg: string; css: string } {
+  const { cols, rows, cellW, lineH, fontSize, frames, period } = DONUT;
+  const step = period / frames;
+  const groups = donutFrames({ cols, rows, frames, aspect: cellW / lineH }).map((lines, frame) => {
+    const texts = lines
+      .map((row, r) => {
+        const first = row.search(/\S/);
+        if (first < 0) return '';
+        const content = row.trimEnd().slice(first);
+        // Inner gaps use no-break spaces, which SVG never collapses.
+        const text = escapeXml(content).replace(/ /g, ' ');
+        return `<text x="${num(x + first * cellW)}" y="${num(top + (r + 1) * lineH)}" textLength="${num(content.length * cellW)}">${text}</text>`;
+      })
+      .join('');
+    // Frame k is shown during the k-th slice of every period.
+    const delay = frame === 0 ? 0 : -(frames - frame) * step;
+    return `<g class="df df${frame}" style="animation-delay:${num(delay, 3)}s">${texts}</g>`;
+  });
+  const svg = `<g font-family="${MONO_STACK}" font-size="${fontSize}" fill="${fill}">${groups.join('')}</g>`;
+  const css = `.df{visibility:hidden;animation:df ${period}s linear infinite}.df0{visibility:visible}
+@keyframes df{0%{visibility:visible}${num(100 / frames, 3)}%,100%{visibility:hidden}}`;
+  return { svg, css };
+}
 
 export function terminal(t: Theme): string {
   const g = new Glyphs();
   const tl = new Timeline(PERIOD);
   const { title, command, host, facts } = profile.terminal;
   const typeEnd = TYPE_AT + command.length * KEY_DELAY;
-  const finalAt = OUTPUT_AT + 0.95;
 
-  const prompt = (y: number) =>
-    g.text('~ $', { ...RUN, x: X0, y, fill: t.fg3 });
+  const prompt = (y: number) => g.text('~ $', { ...RUN, x: X0, y, fill: t.fg3 });
   const cmdX = X0 + 4 * CW;
 
   // Line 1: prompt, then the command typed key by key behind a sliding cover.
@@ -52,23 +68,12 @@ export function terminal(t: Theme): string {
 <g class="${typing} rm-hide"><rect x="${num(cmdX - 1)}" y="${line1Y - 16}" width="${num(command.length * CW + 3)}" height="22" fill="${t.surface}"/>
 <rect class="${tl.between(PROMPT_AT, OUTPUT_AT)}" x="${num(cmdX)}" y="${line1Y - 13}" width="${num(CW)}" height="17" fill="${t.fg}"/></g>`;
 
-  // Output: dot-matrix monogram on the left, facts on the right (neofetch style).
-  const outY = line1Y + 34;
-  const pitch = 13;
-  const dot = 9;
-  const matrixTop = outY - 10;
-  const lit: string[] = [];
-  const unlit: string[] = [];
-  MONOGRAM.forEach((row, r) =>
-    [...row].forEach((cell, c) => {
-      const rect = `x="${X0 + c * pitch}" y="${matrixTop + r * pitch}" width="${dot}" height="${dot}" rx="1.5"`;
-      if (cell === 'X') lit.push(`<rect class="${tl.show(OUTPUT_AT + 0.05 + (r + c) * 0.03, 0.18)}" ${rect}/>`);
-      else unlit.push(`<rect ${rect}/>`);
-    }),
-  );
-  const matrix = `<g fill="${t.fg}" fill-opacity=".08" class="${tl.show(OUTPUT_AT, 0.2)}">${unlit.join('')}</g><g fill="${t.fg}">${lit.join('')}</g>`;
+  // Output: the spinning torus on the left, facts on the right (neofetch style).
+  const outY = line1Y + 56;
+  // The torus is centred on the facts block beside it.
+  const art = donut(X0, outY - 30, t.fg);
 
-  const infoX = X0 + 18 * CW;
+  const infoX = X0 + DONUT.cols * DONUT.cellW + 40;
   const keyWidth = Math.max(...facts.map(([key]) => key.length)) + 2;
   const rows: string[] = [];
   const rowAt = (i: number) => tl.show(OUTPUT_AT + 0.08 + i * 0.07, 0.12);
@@ -92,9 +97,9 @@ export function terminal(t: Theme): string {
   );
 
   // Final prompt with a blinking cursor.
-  const lastY = swatchY + 11 + 36;
+  const lastY = Math.max(swatchY + 11, outY - 30 + DONUT.rows * DONUT.lineH) + 36;
   const H = lastY + 27;
-  const finalPrompt = `<g class="${tl.show(finalAt)}">${prompt(lastY)}<rect class="blink" x="${num(cmdX)}" y="${lastY - 13}" width="${num(CW)}" height="17" fill="${t.fg}"/></g>`;
+  const finalPrompt = `<g class="${tl.show(OUTPUT_AT + 0.95)}">${prompt(lastY)}<rect class="blink" x="${num(cmdX)}" y="${lastY - 13}" width="${num(CW)}" height="17" fill="${t.fg}"/></g>`;
 
   const loop = tl.add(
     'loop',
@@ -103,6 +108,7 @@ export function terminal(t: Theme): string {
   );
 
   const css = `${tl.css()}
+${art.css}
 .blink{animation:blink 1.1s steps(1,end) infinite}
 @keyframes blink{50%{opacity:0}}`;
 
@@ -114,7 +120,7 @@ ${g.text(title, { ...RUN, size: 12, x: W / 2, y: 24, anchor: 'middle', fill: t.f
   const body = `${chrome}
 <g clip-path="url(#screen)"><g class="${loop}">
 ${commandLine}
-${matrix}
+<g class="${tl.show(OUTPUT_AT, 0.6)}">${art.svg}</g>
 ${rows.join('\n')}
 ${finalPrompt}
 </g></g>`;
@@ -125,7 +131,7 @@ ${finalPrompt}
     width: W,
     height: H,
     title: `${profile.name} — about`,
-    desc: [`$ ${command}`, host, ...facts.map(([key, value]) => `${key}: ${value}`)].join('. '),
+    desc: [`$ ${command}`, host, ...facts.map(([key, value]) => `${key}: ${value}`)].join('. ') + '. A spinning ASCII torus as the logo.',
     css,
     glyphs: g,
     defs,
