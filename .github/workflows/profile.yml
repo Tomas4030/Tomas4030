@@ -32,7 +32,9 @@ jobs:
       - name: Build cards
         run: npm run build
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # The built-in token only sees public contributions. A PROFILE_TOKEN secret (classic PAT,
+          # scope read:user) lets the card count private ones too, like the profile graph does.
+          GITHUB_TOKEN: ${{ secrets.PROFILE_TOKEN || secrets.GITHUB_TOKEN }}
 
       - name: Upload cards for review
         if: github.event_name == 'pull_request'
