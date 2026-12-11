@@ -1,0 +1,22 @@
+{
+  "name": "tomas4030",
+  "private": true,
+  "description": "Animated, theme-aware SVG cards for the GitHub profile README",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "build": "node scripts/build.ts",
+    "preview": "node scripts/build.ts --preview",
+    "typecheck": "tsc -p ."
+  },
+  "devDependencies": {
+    "@fontsource/geist-mono": "^5.3.1",
+    "@fontsource/geist-sans": "^5.3.1",
+    "@types/node": "^24.19.5",
+    "opentype.js": "^2.0.1",
+    "simple-icons": "^16.40.0",
+    "typescript": "^7.0.2"
+  }
+}
