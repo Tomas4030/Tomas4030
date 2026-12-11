@@ -176,8 +176,9 @@ ${labels}
 ${today}
 ${legend}`;
 
+  const plural = (n: number) => `${n} day${n === 1 ? '' : 's'}`;
   const desc = data
-    ? `${data.total} contributions in the last 12 months, ${data.activeDays} active days, current streak ${data.currentStreak} days, longest streak ${data.longestStreak} days.`
+    ? `${data.total} contributions in the last 12 months, ${plural(data.activeDays)} active, current streak ${plural(data.currentStreak)}, longest streak ${plural(data.longestStreak)}.`
     : 'Contribution activity is being synced from GitHub.';
 
   return svgDocument({
