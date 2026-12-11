@@ -3,6 +3,7 @@ import { activity } from './cards/activity.ts';
 import { footer } from './cards/footer.ts';
 import { hero } from './cards/hero.ts';
 import { linkPill } from './cards/links.ts';
+import { marquee } from './cards/marquee.ts';
 import { stack } from './cards/stack.ts';
 import { terminal } from './cards/terminal.ts';
 import { profile } from './config.ts';
@@ -34,10 +35,11 @@ const data = await loadActivity();
 for (const theme of THEMES) {
   write(`hero-${theme.name}.svg`, hero(theme));
   profile.links.forEach((link, index) => write(`link-${link.id}-${theme.name}.svg`, linkPill(theme, link.label, index).svg));
+  write(`marquee-${theme.name}.svg`, marquee(theme));
   write(`terminal-${theme.name}.svg`, terminal(theme));
   write(`stack-${theme.name}.svg`, stack(theme));
   if (data !== 'keep') write(`activity-${theme.name}.svg`, activity(theme, data, now, emptyWeeks(now)));
-  write(`footer-${theme.name}.svg`, footer(theme));
+  write(`footer-${theme.name}.svg`, footer(theme, now));
 }
 
 if (data === 'keep') console.log('  activity: no GITHUB_TOKEN, kept the existing cards');

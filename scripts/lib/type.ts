@@ -45,6 +45,16 @@ export interface Run {
   tracking?: number;
 }
 
+/**
+ * Outlines are drawn in font units under translate(x baseline) scale(size / unitsPerEm), and a
+ * userSpaceOnUse gradient resolves in the user space of the outline it fills. This maps a card y
+ * into that space, so a vertical gradient across text can be written in card coordinates.
+ * (x cannot be mapped the same way: each glyph's <use> shifts its own x.)
+ */
+export function glyphY(run: Run, baseline: number, y: number): number {
+  return ((y - baseline) * loadFont(run.font).unitsPerEm) / run.size;
+}
+
 export interface TextOptions extends Run {
   x: number;
   /** Baseline. */

@@ -139,7 +139,8 @@ export function sampleActivity(today: Date): Activity {
   const weeks = emptyWeeks(today).map((week) =>
     week.map((day): Day => {
       const weekend = day.weekday === 0 || day.weekday === 6;
-      const count = random() < (weekend ? 0.35 : 0.8) ? Math.floor(random() * (weekend ? 5 : 14)) : 0;
+      const active = random() < (weekend ? 0.12 : 0.3);
+      const count = active ? 1 + Math.floor(random() ** 2.2 * (weekend ? 8 : 22)) : 0;
       const level = count === 0 ? 0 : count < 3 ? 1 : count < 6 ? 2 : count < 10 ? 3 : 4;
       return { ...day, count, level };
     }),
